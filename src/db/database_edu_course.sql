@@ -25,10 +25,14 @@ DROP TABLE IF EXISTS `User`;
         INT PRIMARY KEY AUTO_INCREMENT,
         `email`
         VARCHAR(255) NOT NULL UNIQUE,
+        `username`
+        VARCHAR(255) NOT NULL UNIQUE,
         `password_hash`
         VARCHAR(255) NOT NULL,
         `role`
-        VARCHAR(50) NOT NULL DEFAULT 'student'
+        VARCHAR(50) NOT NULL DEFAULT 'student',
+        `verification_token` VARCHAR(255),
+        `is_verified` BOOLEAN DEFAULT FALSE
     );
 
 CREATE TABLE `User_profile`(

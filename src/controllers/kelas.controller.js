@@ -1,67 +1,122 @@
 const KelasModel = require('../models/kelas.model');
 
-const getAllKelas = async (req, res) => {
-      try {
-        const kelas = await KelasModel.getAllKelas();
-        const numberFormatter = new Intl.NumberFormat('id-ID');
-        const formattedData = kelas.map(item => {
-            return {
-                ...item, 
-                price: numberFormatter.format(parseFloat(item.price)) 
-            };
-        });
-        res.status(200).json({ status: 200, data: formattedData });
+const formatPrice = (kelas) => {
+    if (!kelas) return null;
+    return {
+        ...kelas,
+        price: new Intl.NumberFormat('id-ID').format(kelas.price)
+    };
+};
 
+const getAllKelas = async (req, res) => {
+    try {
+        const kelasList = await KelasModel.getAllKelas(req.query);
+
+        const formattedList = kelasList.map(formatPrice);
+        res.status(200).json({
+            status: 200,
+            message: "Berhasil mendapatkan semua kelas",
+            data: formattedList
+        });
     } catch (err) {
-        res.status(500).json({ status: 500, message: `Internal Server Error: ${err.message}` });
+        res.status(500).json({
+            status: 500,
+            message: `Internal Server Error: ${err.message}`
+        });
     }
 };
 
 const getKelasById = async (req, res) => {
     try {
-        const { id } = req.params;
+        const {
+            id
+        } = req.params;
         const kelas = await KelasModel.getKelasById(id);
         if (!kelas) {
-            return res.status(404).json({ status: 404, message: 'Kelas not found' });
+            return res.status(404).json({
+                status: 404,
+                message: 'Kelas tidak ditemukan'
+            });
         }
-        res.status(200).json({ status: 200, data: kelas });
+        const formattedKelas = formatPrice(kelas);
+        res.status(200).json({
+            status: 200,
+            message: "Berhasil mendapatkan kelas",
+            data: formattedKelas
+        });
     } catch (err) {
-        res.status(500).json({ status: 500, message: `Internal Server Error: ${err.message}` });
+        res.status(500).json({
+            status: 500,
+            message: `Internal Server Error: ${err.message}`
+        });
     }
 };
 
 const createKelas = async (req, res) => {
     try {
         const newKelas = await KelasModel.createKelas(req.body);
-        res.status(201).json({ status: 201, data: newKelas });
+        const formattedKelas = formatPrice(newKelas);
+        res.status(201).json({
+            status: 201,
+            message: "Kelas berhasil dibuat",
+            data: formattedKelas
+        });
     } catch (err) {
-        res.status(500).json({ status: 500, message: `Internal Server Error: ${err.message}` });
+        res.status(500).json({
+            status: 500,
+            message: `Internal Server Error: ${err.message}`
+        });
     }
 };
 
 const updateKelas = async (req, res) => {
     try {
-        const { id } = req.params;
-        const updatedKelas = await KelasModel.updateKelas(id, req.body);
-        if (!updatedKelas) {
-            return res.status(404).json({ status: 404, message: 'Kelas not found' });
+        const {
+            id
+        } = req.params;
+        const kelasExist = await KelasModel.getKelasById(id);
+        if (!kelasExist) {
+            return res.status(404).json({
+                status: 404,
+                message: 'Kelas tidak ditemukan'
+            });
         }
-        res.status(200).json({ status: 200, data: updatedKelas });
+        const updatedKelas = await KelasModel.updateKelas(id, req.body);
+        const formattedKelas = formatPrice(updatedKelas);
+        res.status(200).json({
+            status: 200,
+            message: "Kelas berhasil diperbarui",
+            data: formattedKelas
+        });
     } catch (err) {
-        res.status(500).json({ status: 500, message: `Internal Server Error: ${err.message}` });
+        res.status(500).json({
+            status: 500,
+            message: `Internal Server Error: ${err.message}`
+        });
     }
 };
 
 const deleteKelas = async (req, res) => {
     try {
-        const { id } = req.params;
+        const {
+            id
+        } = req.params;
         const result = await KelasModel.deleteKelas(id);
         if (result === 0) {
-            return res.status(404).json({ status: 404, message: 'Kelas not found' });
+            return res.status(404).json({
+                status: 404,
+                message: 'Kelas tidak ditemukan'
+            });
         }
-        res.status(200).json({ status: 200, message: `Kelas with id ${id} deleted successfully.` });
+        res.status(200).json({
+            status: 200,
+            message: `Kelas dengan id ${id} berhasil dihapus.`
+        });
     } catch (err) {
-        res.status(500).json({ status: 500, message: `Internal Server Error: ${err.message}` });
+        res.status(500).json({
+            status: 500,
+            message: `Internal Server Error: ${err.message}`
+        });
     }
 };
 

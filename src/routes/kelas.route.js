@@ -1,22 +1,14 @@
 const router = require('express').Router();
 const KelasController = require('../controllers/kelas.controller');
+const {
+    verifyToken
+} = require('../middleware/authMiddleware');
 
-// GET /api/kelas
 router.get('/', KelasController.getAllKelas);
-
-// GET /api/kelas/:id
 router.get('/:id', KelasController.getKelasById);
-
-// POST /api/kelas
-router.post('/', KelasController.createKelas);
-
-// PUT /api/kelas/:id
-router.put('/:id', KelasController.updateKelas);
-
-// PATCH /api/kelas/:id
-router.patch('/:id', KelasController.updateKelas);
-
-// DELETE /api/kelas/:id
-router.delete('/:id', KelasController.deleteKelas);
+router.post('/', verifyToken, KelasController.createKelas);
+router.put('/:id', verifyToken, KelasController.updateKelas);
+router.patch('/:id', verifyToken, KelasController.updateKelas);
+router.delete('/:id', verifyToken, KelasController.deleteKelas);
 
 module.exports = router;

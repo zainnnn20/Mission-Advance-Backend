@@ -1,43 +1,50 @@
-const pool = require('../db/connection');
+const {
+    db
+} = require('../db/connection.js');
 
-const getAllKelas = async () => {
-    const [rows] = await pool.query('SELECT * FROM Kelas');
-    return rows;
+const TABLE_NAME = 'Kelas';
+
+const KelasModel = {
+    getAllKelas: (queries) => {
+        let queryBuilder = db(TABLE_NAME)
+            .select('Kelas.*', 'Kategori.category_name')
+            .leftJoin('Kategori', 'Kelas.category_id', 'Kategori.category_id');
+
+        if (queries.filter) {
+            queryBuilder = queryBuilder.where('Kategori.category_name', queries.filter);
+        }
+
+        if (queries.search) {
+            queryBuilder = queryBuilder.where('Kelas.title', 'like', `%${queries.search}%`);
+        }
+
+        if (queries.sort) {
+            const [sortBy, order] = queries.sort.split(':'); // format: 'price:asc' atau 'date:desc'
+            if (['asc', 'desc'].includes(order.toLowerCase())) {
+                queryBuilder = queryBuilder.orderBy(sortBy, order);
+            }
+        }
+
+        return queryBuilder;
+    },
+
+    getKelasById: (id) => {
+        return db(TABLE_NAME).where('class_id', id).first();
+    },
+
+    createKelas: async (kelasData) => {
+        const [newId] = await db(TABLE_NAME).insert(kelasData);
+        return db(TABLE_NAME).where('class_id', newId).first();
+    },
+
+    updateKelas: async (id, kelasData) => {
+        await db(TABLE_NAME).where('class_id', id).update(kelasData);
+        return db(TABLE_NAME).where('class_id', id).first();
+    },
+
+    deleteKelas: (id) => {
+        return db(TABLE_NAME).where('class_id', id).del();
+    }
 };
 
-const getKelasById = async (id) => {
-    const [rows] = await pool.query('SELECT * FROM Kelas WHERE class_id = ?', [id]);
-    return rows[0];
-};
-
-const createKelas = async (kelasData) => {
-    const { title, subtitle, tutor_id, category_id, price, image_url } = kelasData;
-    const [result] = await pool.query(
-        'INSERT INTO Kelas (title, subtitle, tutor_id, category_id, price, image_url) VALUES (?, ?, ?, ?, ?, ?)',
-        [title, subtitle, tutor_id, category_id, price, image_url]
-    );
-    return getKelasById(result.insertId);
-};
-
-const updateKelas = async (id, kelasData) => {
-    const { title, subtitle, price } = kelasData;
-    const [result] = await pool.query(
-        'UPDATE Kelas SET title = ?, subtitle = ?, price = ? WHERE class_id = ?',
-        [title, subtitle, price, id]
-    );
-    if (result.affectedRows === 0) return null;
-    return getKelasById(id);
-};
-
-const deleteKelas = async (id) => {
-    const [result] = await pool.query('DELETE FROM Kelas WHERE class_id = ?', [id]);
-    return result.affectedRows;
-};
-
-module.exports = {
-    getAllKelas,
-    getKelasById,
-    createKelas,
-    updateKelas,
-    deleteKelas,
-};
+module.exports = KelasModel;
